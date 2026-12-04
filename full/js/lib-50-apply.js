@@ -49,7 +49,9 @@ const Apply = (function () {
       case 'faint':   out.push(e.actor + ' health 0%'); break;
       case 'mechanic': {
         if (e.mech === 'Forme') break;                 // cosmetic only
-        out.push(e.actor + ' ' + e.mech);
+        // "6 Mega Tatsugiri-Droopy-Mega": the replay states the forme, so the
+        // token carries it rather than leaving it to the held item.
+        out.push(e.actor + ' ' + e.mech + (e.mech === 'Mega' && e.forme ? ' ' + e.forme : ''));
         break;
       }
       case 'boost': {
@@ -64,6 +66,7 @@ const Apply = (function () {
         break;
       }
       case 'clearboost': out.push((e.actor || '*') + ' boost reset'); break;
+      case 'copyboost':  out.push(e.actor + ' boost copy ' + e.from); break;
       case 'status':     out.push(e.actor + ' status ' + e.status); break;
       case 'curestatus': out.push(e.actor + ' status none'); break;
       case 'item':       if (e.action === 'end') out.push(e.actor + ' item -'); break;
@@ -98,6 +101,7 @@ const Apply = (function () {
     if (parts[0] === '*') return tok;
     if (flipTable()[parts[0]]) parts[0] = flipSlot(parts[0]);
     if (parts[1] === 'switch' && parts[2]) parts[2] = flipSlot(parts[2]);
+    if (parts[1] === 'boost' && parts[2] === 'copy' && parts[3]) parts[3] = flipSlot(parts[3]);
     const last = parts[parts.length - 1];
     if (parts[1] !== 'switch' && parts[1] !== 'health' && parts[1] !== 'boost' &&
         parts[1] !== 'status' && parts[1] !== 'item' && /^[A-F1-6]+$/.test(last)) {
@@ -120,6 +124,14 @@ const Apply = (function () {
   }
 
   /* ---- replay ----------------------------------------------------------- */
+  /* First token of every imported turn. The replay already logs every stat
+     change it saw (Intimidate, Defiant, Commander, Download...) as boost
+     tokens, so the automation must not apply those boosts a second time in
+     that turn -- it did, the moment the abilities were known (a pokepaste
+     merge, or abilities the replay revealed). It is an ordinary log line:
+     it survives Export/Import and Flip, and deleting it hands that turn back
+     to the automation. */
+  const REPLAY_MARKER = '* replay';
   function replay(parsed, opts) {
     opts = opts || {};
     const flip = !!opts.flip;
@@ -162,7 +174,8 @@ const Apply = (function () {
         id: uid(), turn: t.turn, variation: '1', branchTurn: 0,
         parentId: parent.id, notes: '',
         snapshot: { active:{}, field:{opp:[],self:[]}, back:{opp:[],self:[]},
-                    log: raws.map(r => ({ type:'move', raw:r, text:'' })), fieldEffects: [] },
+                    log: [REPLAY_MARKER].concat(raws).map(r => ({ type:'move', raw:r, text:'' })),
+                    fieldEffects: [] },
       };
       state.nodes.push(node);
       parent = node;
@@ -221,6 +234,6 @@ const Apply = (function () {
     return { hits, missed };
   }
 
-  return { replay, pasteToSide, setTeamSide, mergeSets, maybeSetGen,
-           entryTokens, hpFromShowdown, flipSlot };
+  return { REPLAY_MARKER, replay, pasteToSide, setTeamSide, mergeSets, maybeSetGen,
+           entryTokens, hpFromShowdown, flipSlot, flipToken };
 })();

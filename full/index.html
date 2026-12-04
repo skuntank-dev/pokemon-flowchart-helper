@@ -2035,7 +2035,7 @@
     <span class="import-chips">
       <button id="importSide" title="Which player of an imported replay is you">as P1</button>
       <span class="spacer"></span>
-      <span class="gen-chip" id="genChip" title="Generation used by the damage calculator. Click to change.">Gen 9</span>
+      <span class="gen-chip" id="genChip" title="Generation used by the damage calculator. Click to change.">Champions</span>
       <button id="autoToggle" title="Automatic abilities, field effects and item triggers">Auto: on</button>
     </span>
   </div>
@@ -2146,31 +2146,37 @@
   var calc = exports = {};
   function require() { return exports; }
 </script>
-<script src="vendor/calc/util.js"></script>
-<script src="vendor/calc/stats.js"></script>
-<script src="vendor/calc/data/species.js"></script>
-<script src="vendor/calc/data/types.js"></script>
-<script src="vendor/calc/data/natures.js"></script>
-<script src="vendor/calc/data/abilities.js"></script>
-<script src="vendor/calc/data/moves.js"></script>
-<script src="vendor/calc/data/items.js"></script>
-<script src="vendor/calc/data/index.js"></script>
-<script src="vendor/calc/move.js"></script>
-<script src="vendor/calc/pokemon.js"></script>
-<script src="vendor/calc/field.js"></script>
-<script src="vendor/calc/items.js"></script>
-<script src="vendor/calc/mechanics/util.js"></script>
-<script src="vendor/calc/mechanics/champions.js"></script>
-<script src="vendor/calc/mechanics/gen789.js"></script>
-<script src="vendor/calc/mechanics/gen56.js"></script>
-<script src="vendor/calc/mechanics/gen4.js"></script>
-<script src="vendor/calc/mechanics/gen3.js"></script>
-<script src="vendor/calc/mechanics/gen12.js"></script>
-<script src="vendor/calc/calc.js"></script>
-<script src="vendor/calc/desc.js"></script>
-<script src="vendor/calc/result.js"></script>
-<script src="vendor/calc/adaptable.js"></script>
-<script src="vendor/calc/index.js"></script>
+<!-- ?v= is a cache-buster, not decoration. _headers caches /vendor/* and
+     /data/* for a week and index.html not at all, so after a redeploy a
+     browser would otherwise keep running last week's calculator tables
+     under this week's page -- which is how a Regulation M-D build showed up
+     with no M-D megas. tools/update-regulation.sh bumps every one of these
+     together with FLOWCHART_BUILD; test/champions.html fails if they differ. -->
+<script src="vendor/calc/util.js?v=2026120402"></script>
+<script src="vendor/calc/stats.js?v=2026120402"></script>
+<script src="vendor/calc/data/species.js?v=2026120402"></script>
+<script src="vendor/calc/data/types.js?v=2026120402"></script>
+<script src="vendor/calc/data/natures.js?v=2026120402"></script>
+<script src="vendor/calc/data/abilities.js?v=2026120402"></script>
+<script src="vendor/calc/data/moves.js?v=2026120402"></script>
+<script src="vendor/calc/data/items.js?v=2026120402"></script>
+<script src="vendor/calc/data/index.js?v=2026120402"></script>
+<script src="vendor/calc/move.js?v=2026120402"></script>
+<script src="vendor/calc/pokemon.js?v=2026120402"></script>
+<script src="vendor/calc/field.js?v=2026120402"></script>
+<script src="vendor/calc/items.js?v=2026120402"></script>
+<script src="vendor/calc/mechanics/util.js?v=2026120402"></script>
+<script src="vendor/calc/mechanics/champions.js?v=2026120402"></script>
+<script src="vendor/calc/mechanics/gen789.js?v=2026120402"></script>
+<script src="vendor/calc/mechanics/gen56.js?v=2026120402"></script>
+<script src="vendor/calc/mechanics/gen4.js?v=2026120402"></script>
+<script src="vendor/calc/mechanics/gen3.js?v=2026120402"></script>
+<script src="vendor/calc/mechanics/gen12.js?v=2026120402"></script>
+<script src="vendor/calc/calc.js?v=2026120402"></script>
+<script src="vendor/calc/desc.js?v=2026120402"></script>
+<script src="vendor/calc/result.js?v=2026120402"></script>
+<script src="vendor/calc/adaptable.js?v=2026120402"></script>
+<script src="vendor/calc/index.js?v=2026120402"></script>
 
 <!-- Showdown data snapshot: descriptions, gender ratios and the forme
      metadata the calculator's own tables do not carry. Kept in its own
@@ -2179,12 +2185,12 @@
   var __psExports = {}, __calcExports = exports;
   exports = __psExports;
 </script>
-<script src="data/ps-pokedex.js"></script>
-<script src="data/ps-moves.js"></script>
-<script src="data/ps-abilities.js"></script>
-<script src="data/ps-items.js"></script>
-<script src="data/ps-typechart.js"></script>
-<script src="data/ps-formats-data.js"></script>
+<script src="data/ps-pokedex.js?v=2026120402"></script>
+<script src="data/ps-moves.js?v=2026120402"></script>
+<script src="data/ps-abilities.js?v=2026120402"></script>
+<script src="data/ps-items.js?v=2026120402"></script>
+<script src="data/ps-typechart.js?v=2026120402"></script>
+<script src="data/ps-formats-data.js?v=2026120402"></script>
 <script>
   exports = __calcExports;
   var BattlePokedex     = __psExports.BattlePokedex;
@@ -2197,14 +2203,14 @@
 
 <!-- Added libraries. Logic only — the application script below is the
      original one and keeps ownership of every UI surface. -->
-<script src="js/lib-00-util.js"></script>
-<script src="js/lib-10-dex.js"></script>
-<script src="js/lib-11-gendetect.js"></script>
-<script src="js/lib-30-calc.js"></script>
-<script src="js/lib-31-autorules.js"></script>
-<script src="js/lib-40-replay.js"></script>
-<script src="js/lib-41-paste.js"></script>
-<script src="js/lib-50-apply.js"></script>
+<script src="js/lib-00-util.js?v=2026120402"></script>
+<script src="js/lib-10-dex.js?v=2026120402"></script>
+<script src="js/lib-11-gendetect.js?v=2026120402"></script>
+<script src="js/lib-30-calc.js?v=2026120402"></script>
+<script src="js/lib-31-autorules.js?v=2026120402"></script>
+<script src="js/lib-40-replay.js?v=2026120402"></script>
+<script src="js/lib-41-paste.js?v=2026120402"></script>
+<script src="js/lib-50-apply.js?v=2026120402"></script>
 
 <script>
 /* =================== SPRITES PATH =================== */
@@ -2258,8 +2264,8 @@ const state = {
   // Nash Finder: { active: bool, startTurn: number }
   nash: { active: false, startTurn: 0 },
   // --- full version ---
-  gen: 9,               // damage-calculator generation; 0 is Champions
-  genWhy: 'default',    // how that was decided, surfaced in the header chip
+  gen: 0,               // damage-calculator generation; 0 is Champions (the default)
+  genWhy: 'default (Champions)',    // how that was decided, surfaced in the header chip
   genWeak: true,        // true when it was guessed rather than read off a format
   autoRules: true       // automatic abilities / field effects / item triggers
 };
@@ -5701,6 +5707,10 @@ const __origBuildStartSnapshot = buildStartSnapshot;
 buildStartSnapshot = function (node) {
   const snap = __origBuildStartSnapshot(node);
   snap.autoNotes = [];
+  // Set explicitly every time: a turn-2+ snapshot is a clone of its parent's,
+  // and a hand-made variation under an imported turn is not itself a replay.
+  snap.fromReplay = (node.snapshot && node.snapshot.log || [])
+    .some(e => e.raw === Apply.REPLAY_MARKER);
   if (node.turn > 0) {
     // The original starts each turn with an empty effect list and re-attaches
     // the node's own afterwards. That hid still-running effects from the
@@ -5726,6 +5736,7 @@ buildStartSnapshot = function (node) {
     snap.fieldEffects = fxEnforceExclusive(seeded);
 
     AutoRules.clearTransient(snap);
+    if (parent && parent.turn > 0) AutoRules.onTurnStart(snap, snap.autoNotes);
     if (parent && parent.turn === 0) {
       // Turn 1: the leads are arriving now, so their abilities fire.
       [].concat(snap.field.self || [], snap.field.opp || [])
@@ -5774,10 +5785,29 @@ function parseAndApplyToken(tok, snap) {
     return;
   }
 
+  /* First line of every turn imported from a replay (lib-50-apply.js
+     REPLAY_MARKER): this turn's stat changes are the replay's own boost
+     lines, so the automation records none of its own here. */
+  if (tok.trim() === Apply.REPLAY_MARKER) {
+    snap.fromReplay = true;
+    snap.log.push({ type:'mechanic', raw: tok,
+      text: 'Imported from a replay: stat changes this turn come from the replay, not the automation.' });
+    return;
+  }
+
   if (action === 'boost') {
     const ms = (snap.active[slot] = snap.active[slot] || { hp: '100%' });
     ms.boosts = ms.boosts || {};
     const arg = parts.slice(2).join(' ');
+    /* "5 boost copy 6": Costar / Psych Up copy another Pokemon's stages. */
+    if (parts[2] === 'copy' && parts[3]) {
+      const src = snap.active[parts[3]] || {};
+      ms.boosts = Object.assign({}, src.boosts || {});
+      const srcName = (state.pokemon[parts[3]] && state.pokemon[parts[3]].name) || parts[3];
+      snap.log.push({ type:'boost', raw: tok,
+        text: `${slot}(${actorName}) copied ${parts[3]}(${srcName})'s stat changes.` });
+      return;
+    }
     if (arg === 'reset') {
       if (slot === '*') Object.keys(snap.active).forEach(s => { snap.active[s].boosts = {}; });
       else ms.boosts = {};
@@ -5788,7 +5818,7 @@ function parseAndApplyToken(tok, snap) {
     arg.split(',').forEach(piece => {
       const m = piece.trim().match(/^([a-z]+)([=+-])(-?\d+)$/i);
       if (!m) return;
-      const k = m[1], op = m[2], v = parseInt(m[3], 10);
+      const k = ({ accuracy:'acc', evasion:'eva' })[m[1].toLowerCase()] || m[1], op = m[2], v = parseInt(m[3], 10);
       const before = ms.boosts[k] || 0;
       ms.boosts[k] = clamp(op === '=' ? v : (op === '-' ? before - Math.abs(v) : before + v), -6, 6);
       const nm = k === 'acc' ? 'Acc' : k === 'eva' ? 'Eva' : calc.Stats.displayStat(k);
@@ -5824,8 +5854,13 @@ function parseAndApplyToken(tok, snap) {
     if (snap.active[slot]) {
       if (action === 'Mega') {
         snap.active[slot].mega = true;
-        const forme = Dex.megaEvolution(snap.active[slot].species || actorName,
-          snap.active[slot].item || (state.pokemon[slot] || {}).item);
+        /* "6 Mega Tatsugiri-Droopy-Mega" names its forme (replay imports,
+           where the stone is often unknown); a bare "1 Mega" derives it from
+           the held stone as before. */
+        const named = parts.slice(2).join(' ');
+        const forme = (named && Dex.species(named) ? Dex.species(named).name : null) ||
+          Dex.megaEvolution(snap.active[slot].species || actorName,
+            snap.active[slot].item || (state.pokemon[slot] || {}).item);
         if (forme) {
           snap.active[slot].species = forme;
           // A mega forme has exactly one ability (no hidden-ability slot) and
@@ -5847,7 +5882,7 @@ function parseAndApplyToken(tok, snap) {
   }
 
   if (action === 'health') {
-    const hp = parts.slice(2).join(' ');
+    const hp = normaliseHpInput(parts.slice(2).join(' '));   // "0" -> "0%"
     if (!snap.active[slot]) snap.active[slot] = {};
     snap.active[slot].hp = hp;
     snap.log.push({ type:'health', raw: tok, text: `${slot}(${actorName})'s HP is now at ${hp}.` });
@@ -5913,6 +5948,51 @@ function pushLogs(entries) {
   renderBattle(); renderNodeEditor(); renderLog();
 }
 
+/* Where a damage roll becomes HP, the things that let a Pokemon survive a
+   hit that would otherwise KO it, on exactly 1 HP:
+     * Endure, used this turn (AutoRules sets `enduring`; any number of hits)
+     * Focus Sash, from full HP, single-hit moves only; the sash is spent
+     * Sturdy, from full HP, single-hit moves only
+   A multi-hit move (Beat Up, a fixed multi-hit) breaks Sash and Sturdy on
+   the first hit, as in the games. With the automation off nothing changes. */
+function survivalAfterHit(snap, actorSlot, moveName, slot, before, dealtPct) {
+  const raw = Math.max(0, before - dealtPct);
+  const out = { after: raw, why: null, spendItem: false };
+  if (raw > 0 || before <= 0 || !AutoRules.enabled() || snap.fromReplay) return out;
+  const ms = (snap.active || {})[slot] || {};
+  const p = state.pokemon[slot] || {};
+  const onePct = Math.max(0.1, 100 / (Calc.maxHP(slot) || 100));
+  const singleHit = AutoRules.hitCount(actorSlot, moveName, snap) <= 1;
+  const item = ms.itemUsed ? '' : toID(ms.item || p.item || '');
+  const ability = toID(ms.ability || p.ability || '');
+  if (ms.enduring)                                              out.why = 'Endure';
+  else if (before >= 100 && singleHit && ability === 'sturdy')  out.why = 'Sturdy';
+  else if (before >= 100 && singleHit && item === 'focussash') { out.why = 'Focus Sash'; out.spendItem = true; }
+  if (out.why) out.after = onePct;
+  return out;
+}
+function survivalEntries(snap, actorSlot, moveName, slot, before, dealtPct) {
+  const s = survivalAfterHit(snap, actorSlot, moveName, slot, before, dealtPct);
+  const after = hpPctString(s.after);
+  const nm = (state.pokemon[slot] || {}).name || slot;
+  const out = [{ type: 'health', raw: `${slot} health ${after}`,
+                 text: `${slot}(${nm})'s HP is now at ${after}` + (s.why ? ` (hung on with ${s.why}).` : '.') }];
+  if (s.spendItem) out.push({ type: 'item', raw: `${slot} item -`, text: `${slot}(${nm}) used up its item.` });
+  return out;
+}
+
+/* The Health box: normalise what was typed, so "0" is a faint ("0%"). */
+openHealthModal = function (slot) {
+  const node = getCurrentNode();
+  const cur = node.snapshot.active[slot]?.hp || '100%';
+  openInputModal(`Set Health for ${slot}`, cur, (val) => {
+    if (val == null) return;
+    const hp = normaliseHpInput(val);
+    const actorName = state.pokemon[slot].name || slot;
+    pushLog({ type:'health', raw: `${slot} health ${hp}`, text: `${slot}(${actorName})'s HP is now at ${hp}.` });
+  });
+};
+
 function commitMove(actorSlot, moveName, targets) {
   const actorName = state.pokemon[actorSlot].name || actorSlot;
   const names = targets.map(t => `${t}(${(state.pokemon[t] || {}).name || t})`);
@@ -5942,10 +6022,7 @@ function commitMove(actorSlot, moveName, targets) {
     chosen.forEach(c => {
       const before = hpPctOf(snap, c.slot);
       const dealtPct = c.r.pct[Calc.rollIndexFor(c.r, c.roll)];
-      const after = hpPctString(Math.max(0, before - dealtPct));
-      const nm = (state.pokemon[c.slot] || {}).name || c.slot;
-      entries.push({ type: 'health', raw: `${c.slot} health ${after}`,
-                     text: `${c.slot}(${nm})'s HP is now at ${after}.` });
+      survivalEntries(snap, actorSlot, moveName, c.slot, before, dealtPct).forEach(e => entries.push(e));
     });
     pushLogs(entries);
   });
@@ -5974,7 +6051,8 @@ function openDamageModal(actorSlot, moveName, results, snap, onConfirm) {
       const before = hpPctOf(snap, c.slot);
       const idx = Calc.rollIndexFor(c.r, c.roll);
       const dealtPct = c.r.pct[idx];
-      const after = Math.max(0, before - dealtPct);
+      const surv = survivalAfterHit(snap, actorSlot, moveName, c.slot, before, dealtPct);
+      const after = surv.after;
 
       const box = document.createElement('div');
       box.className = 'dmg-block';
@@ -5995,7 +6073,7 @@ function openDamageModal(actorSlot, moveName, results, snap, onConfirm) {
            <button data-i="${i}" data-crit="1" class="${c.crit ? 'sel' : ''}">Crit</button>
          </div>
          <div class="calc-outcome">Deals ${dealtPct.toFixed(1)}% →
-           leaves <b>${hpPctString(after)}</b>${after <= 0 ? ' — <b>faints</b>' : ''}</div>`;
+           leaves <b>${hpPctString(after)}</b>${after <= 0 ? ' — <b>faints</b>' : ''}${surv.why ? ' — <b>survives on 1 HP (' + escapeHtml(surv.why) + ')</b>' : ''}</div>`;
       body.appendChild(box);
     });
 
@@ -6183,6 +6261,7 @@ function updateGenChip() {
   chip.title = 'Damage calculator generation: ' + GenDetect.label(state.gen) +
     '\nWhy: ' + state.genWhy +
     (state.gen === 0 ? '\nChampions: stat points 0-32 (66 total), level 50, no IVs.' : '') +
+    '\nBuild: ' + (window.FLOWCHART_BUILD || '?') +
     '\nClick to change.';
 }
 
@@ -6514,10 +6593,7 @@ function commitMove(actorSlot, moveName, targets) {
     chosen.forEach(c => {
       const before = hpPctOf(snap, c.slot);
       const dealt = c.r.pct[Calc.rollIndexFor(c.r, c.roll)];
-      const after = hpPctString(Math.max(0, before - dealt));
-      const nm = (state.pokemon[c.slot] || {}).name || c.slot;
-      entries.push({ type: 'health', raw: `${c.slot} health ${after}`,
-                     text: `${c.slot}(${nm})'s HP is now at ${after}.` });
+      survivalEntries(snap, actorSlot, moveName, c.slot, before, dealt).forEach(e => entries.push(e));
     });
     statEntries().forEach(e => entries.push(e));
     (secChosen || []).forEach(sec => {
@@ -6932,6 +7008,20 @@ importFlowchart = function (text) {
     refreshDexLists();
   }
   __importBeforeGen(lines.join('\n'));
+  /* No Generation line (a file saved before it existed). Champions is now
+     the default, so an old gen 9 chart must not silently be calculated as
+     Champions: read the spreads it carries -- 252-style EVs mean a classic
+     generation, 0-32 stat points mean Champions -- and keep the current
+     generation only when there are none. */
+  if (found == null && state.genWeak !== false) {
+    const sets = [...SLOTS_SELF, ...SLOTS_OPP].map(s => ({ evs: parseStatSpread(state.pokemon[s].evs) }));
+    const g = GenDetect.fromSpreads(sets);
+    if (g && g.gen !== state.gen) {
+      state.gen = g.gen; state.genWhy = g.why; state.genWeak = true;
+      Dex.setGen(g.gen); refreshDexLists(); rebuildAllNodes();
+      toast('No generation in the file; using ' + GenDetect.label(g.gen) + ' (' + g.why + ').', 'warn');
+    }
+  }
   updateGenChip();
   if (found != null) toast('Generation: ' + GenDetect.label(found) + '.', 'good');
 };
@@ -7503,15 +7593,183 @@ parseAndApplyToken = function (tok, snap) {
   renderAll();
 })();
 
+/* ---------------------------------------------------------------------
+   Mega Evolve must never fail silently. When the held item gives no mega
+   forme in the active generation -- no stone, the wrong stone, or a stone
+   the loaded calculator tables do not know (a stale cached build) -- say so
+   instead of quietly flagging the Pokemon as mega and changing nothing.
+   --------------------------------------------------------------------- */
+const __logMechanicBeforeMegaWarn = logMechanic;
+logMechanic = function (slot, mech) {
+  const out = __logMechanicBeforeMegaWarn.apply(this, arguments);
+  if (mech === 'Mega') {
+    const node = getCurrentNode();
+    const ms = node && node.snapshot && node.snapshot.active && node.snapshot.active[slot];
+    const p = state.pokemon[slot] || {};
+    // Judge by the forme it ended in, not by a change of name: a team
+    // entered as "Latios-Mega" is already that forme and is fine.
+    if (ms && !/-(Mega|Primal)\b/i.test(ms.species || p.name || '')) {
+      toast((p.name || slot) + ' did not Mega Evolve: ' +
+        (p.item ? p.item + ' is not a Mega Stone for it in ' + GenDetect.label(state.gen) +
+                  ' (build ' + window.FLOWCHART_BUILD + ').'
+                : 'it is not holding a Mega Stone.'), 'warn');
+    }
+  }
+  return out;
+};
+
+/* ---------------------------------------------------------------------
+   20. Speed on hover, and the live turn order (NOTES.md §19).
+
+   Hovering a Pokemon (field or bench) adds its Speed to the tooltip: the
+   calculator's own final Speed for this turn's snapshot (stages, Tailwind,
+   Scarf, paralysis, Swift Swim & co., Unburden, Protosynthesis ...), what
+   went into it, and where it moves. A strip in the top-left corner of the
+   battlefield shows everyone on the field in the order they move -- it is
+   rebuilt with the battlefield, so it follows every log line, Tailwind,
+   Trick Room, switch and faint as it happens. Speed only: priority moves
+   still go first.
+   --------------------------------------------------------------------- */
+function speedTipHTML(slot) {
+  const node = getCurrentNode();
+  const snap = node && node.snapshot;
+  if (!snap || !snap.active || node.turn === 0) return '';
+  const onField = [].concat(snap.field.self || [], snap.field.opp || []).includes(slot);
+  const sp = Calc.speedOf(slot, snap, { bench: !onField });
+  if (!sp) return '';
+  const why = sp.parts.length ? ' (' + sp.raw + ' · ' + sp.parts.join(' · ') + ')' : '';
+  let where = '';
+  if (onField && hpPctOf(snap, slot) > 0) {
+    const t = Calc.turnOrder(snap), me = t.order.find(o => o.slot === slot);
+    if (me) where = '<div class="tt-speed-rank">Moves ' + ordinal(me.rank) + ' of ' + t.order.length +
+      (me.tied ? ' (speed tie)' : '') + (t.trickRoom ? ' · Trick Room' : '') + '</div>';
+  } else if (!onField) {
+    where = '<div class="tt-speed-rank">if sent in now</div>';
+  }
+  return '<div class="tt-speed"><b>Speed ' + sp.speed + '</b>' + escapeHtml(why) + where + '</div>';
+}
+function ordinal(n) { const v = n % 100; return n + (['th','st','nd','rd'][(v - 20) % 10] || ['th','st','nd','rd'][v] || 'th'); }
+
+/* Runs after the original tooltip and the mega patch (§17) have filled it:
+   listeners fire in the order they were added. */
+const __origAttachHoverTooltipForSpeed = attachHoverTooltip;
+attachHoverTooltip = function (el, slot) {
+  __origAttachHoverTooltipForSpeed(el, slot);
+  const add = () => {
+    const tips = document.querySelectorAll('.mon-tooltip:not(.node-log-tooltip)');
+    const tip = tips[tips.length - 1];
+    if (!tip || tip.querySelector('.tt-speed')) return;
+    const html = speedTipHTML(slot);
+    if (html) tip.insertAdjacentHTML('beforeend', html);
+  };
+  el.addEventListener('mouseenter', add);
+  el.addEventListener('touchstart', () => setTimeout(add, 520), { passive: true });
+};
+
+function buildTurnOrderStrip(snap) {
+  const t = Calc.turnOrder(snap);
+  if (t.order.length < 2) return null;
+  const box = document.createElement('div');
+  box.className = 'turn-order' + (t.trickRoom ? ' trick-room' : '');
+  box.title = (t.trickRoom ? 'Trick Room: slowest moves first. ' : 'Fastest moves first. ') +
+              'Speed only — priority moves still go first.';
+  const head = document.createElement('span');
+  head.className = 'turn-order-head';
+  head.textContent = t.trickRoom ? 'TR order' : 'Order';
+  box.appendChild(head);
+  t.order.forEach((o, i) => {
+    if (i) {
+      const sep = document.createElement('span');
+      sep.className = 'turn-order-sep';
+      sep.textContent = o.rank === t.order[i - 1].rank ? '=' : '→';
+      box.appendChild(sep);
+    }
+    const ms = snap.active[o.slot] || {};
+    const name = ms.species || state.pokemon[o.slot].name;
+    const mon = document.createElement('span');
+    mon.className = 'turn-order-mon ' + (SLOTS_SELF.includes(o.slot) ? 'self' : 'opp');
+    mon.innerHTML = '<img alt="" src="' + spriteUrl(name) + '"><span class="turn-order-spe">' + o.speed + '</span>';
+    mon.title = o.slot + ': ' + name + ' — Speed ' + o.speed + (o.parts.length ? ' (' + o.raw + ' · ' + o.parts.join(' · ') + ')' : '');
+    box.appendChild(mon);
+  });
+  return box;
+}
+const __origRenderTurnNScreenForSpeed = renderTurnNScreen;
+renderTurnNScreen = function (container) {
+  const out = __origRenderTurnNScreenForSpeed.apply(this, arguments);
+  try {
+    const node = getCurrentNode();
+    const field = container && container.querySelector('.battle-field');
+    const strip = node && field && buildTurnOrderStrip(node.snapshot);
+    if (strip) { field.appendChild(strip); placeTurnOrderStrip(); }
+  } catch (e) { console.warn('[turn order]', e); }
+  return out;
+};
+/* Beside the original "Turn N" label (top-left, §2: never covered or moved),
+   and stopping short of the Flip button on the right. */
+function placeTurnOrderStrip() {
+  const strip = document.querySelector('.battle-field .turn-order');
+  if (!strip) return;
+  const field = strip.parentElement.getBoundingClientRect();
+  const label = document.getElementById('battleTurnInfo');
+  const flip = document.querySelector('.battle-flip-btn');
+  const lr = label && label.offsetParent ? label.getBoundingClientRect() : null;
+  const left = lr && lr.width ? Math.round(lr.right - field.left + 8) : 8;
+  const top = lr && lr.height ? Math.max(2, Math.round(lr.top - field.top + (lr.height - 32) / 2)) : 8;
+  strip.style.left = left + 'px';
+  strip.style.top = top + 'px';
+  const fr = flip && flip.offsetParent ? flip.getBoundingClientRect() : null;
+  const room = Math.round((fr && fr.width ? fr.left - field.left : field.width) - left - 8);
+  strip.style.maxWidth = Math.max(80, room) + 'px';
+  const head = strip.querySelector('.turn-order-head');
+  if (head) { head.style.display = ''; if (strip.scrollWidth > strip.clientWidth + 1) head.style.display = 'none'; }
+}
+window.addEventListener('resize', placeTurnOrderStrip);
+if (window.ResizeObserver) {
+  const ro = new ResizeObserver(() => placeTurnOrderStrip());
+  const watch = () => { const b = document.getElementById('battleContent'); if (b) ro.observe(b); };
+  watch();
+}
+
 /* A build stamp, so it is possible to tell at a glance whether the page in
    front of you is the current one. Printed to the console and exposed as
    window.FLOWCHART_BUILD; the server sends no-store, but a browser that
    already cached an older copy will show its own stamp instead. */
-window.FLOWCHART_BUILD = '2026-09-05 10:53';
+window.FLOWCHART_BUILD = '2026-12-04b Reg M-D';
+window.FLOWCHART_ASSET_VERSION = '2026120402';   // must match every ?v= above
 console.log('[flowchart] build ' + window.FLOWCHART_BUILD +
   ' — field effects do not refresh on re-use; look for "was already up" in the turn notes.');
 
 </script>
+
+<style>
+/* 20. Speed on hover, and the live turn order (script §20).
+   The strip lives in the empty band above the bench row, between the
+   original "Turn N" label and the Flip button, so it covers nothing. */
+.mon-tooltip .tt-speed { margin-top: 6px; padding-top: 5px; border-top: 1px dashed var(--ink-mute, #888); white-space: normal; }
+.mon-tooltip .tt-speed-rank { color: var(--ink-mute, #888); font-size: .92em; }
+.turn-order {
+  position: absolute; top: 10px; left: 8px; z-index: 6;
+  display: flex; align-items: center; gap: 2px; flex-wrap: nowrap; overflow: hidden;
+  height: 32px; box-sizing: border-box; padding: 0 6px;
+  border-radius: var(--radius, 4px);
+  background: var(--bg-elevated, rgba(0,0,0,.35)); border: 1px solid var(--line, rgba(127,127,127,.35));
+  font-family: var(--mono, monospace); font-size: 10px; line-height: 1; color: var(--ink, inherit);
+}
+.turn-order.trick-room { border-color: var(--accent-3, #b06ad8); }
+.turn-order-head { font-weight: 700; letter-spacing: .04em; text-transform: uppercase; margin-right: 3px; color: var(--ink-mute, #888); white-space: nowrap; }
+.turn-order.trick-room .turn-order-head { color: var(--accent-3, #b06ad8); }
+.turn-order-sep { color: var(--ink-mute, #888); font-size: 11px; padding: 0 1px 0 7px; }
+.turn-order-mon { position: relative; width: 28px; height: 28px; flex: none; border-bottom: 2px solid transparent; box-sizing: border-box; }
+.turn-order-mon.self { border-bottom-color: var(--good, #4caf50); }
+.turn-order-mon.opp  { border-bottom-color: var(--bad, #e05555); }
+.turn-order-mon img { width: 26px; height: 26px; object-fit: contain; display: block; margin: 0 auto; }
+.turn-order-spe {
+  position: absolute; right: -5px; bottom: -1px; padding: 1px 2px; border-radius: 3px;
+  font-size: 8.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+  background: var(--bg-elevated, #fff); color: var(--ink, #222); opacity: .92;
+}
+</style>
 
 <style>
 /* ---------------------------------------------------------------------

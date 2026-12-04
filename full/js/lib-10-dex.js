@@ -16,7 +16,7 @@
 
 const Dex = (function () {
   const _speciesMiss = Object.create(null);
-  let genNum = 9;
+  let genNum = 0;                 // Champions by default; boot calls setGen(state.gen) anyway
   let gen = null;                 // calc Generation object
   const genCache = {};
 
@@ -158,8 +158,14 @@ const Dex = (function () {
     if (!entry) return null;
     const base = species(speciesName);
     if (!base) return null;
-    // entry maps base species name -> mega forme name
-    const key = Object.keys(entry).find(k => toID(k) === toID(base.baseSpecies || base.name));
+    // entry maps species name -> mega forme name. Match the exact forme
+    // first: Tatsugirinite (Regulation M-D) keys all three Tatsugiri formes
+    // separately -- Tatsugiri -> Curly-Mega, Tatsugiri-Droopy -> Droopy-Mega,
+    // Tatsugiri-Stretchy -> Stretchy-Mega -- and matching on baseSpecies
+    // alone sent Droopy and Stretchy to the Curly mega.
+    const keys = Object.keys(entry);
+    const key = keys.find(k => toID(k) === toID(base.name)) ||
+                keys.find(k => toID(k) === toID(base.baseSpecies || base.name));
     return key ? entry[key] : null;
   }
 

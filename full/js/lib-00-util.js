@@ -86,6 +86,20 @@ function hpPctString(p) {
   return (Number.isInteger(v) ? v : Math.round(v * 10) / 10) + '%';
 }
 
+/* Whatever someone types as HP, in the form the rest of the app reads.
+   Fainting is detected by the string starting with '0%', so a bare "0"
+   used to leave a Pokemon standing on 0 HP. "0" -> "0%", "55" -> "55%",
+   "120/300" -> "40%", "150" -> "100%"; anything else is left alone. */
+function normaliseHpInput(v) {
+  const s = String(v == null ? '' : v).trim();
+  if (!s) return s;
+  let m = s.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);
+  if (m && +m[2] > 0) return hpPctString((+m[1] / +m[2]) * 100);
+  m = s.match(/^(\d+(?:\.\d+)?)\s*%?$/);
+  if (m) return hpPctString(+m[1]);
+  return s;
+}
+
 function joinNames(list) {
   if (list.length === 0) return '';
   if (list.length === 1) return list[0];

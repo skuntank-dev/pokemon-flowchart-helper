@@ -156,7 +156,21 @@ const ReplayImport = (function () {
        does not. Setup entries are buffered and prepended to turn 1. */
     let cur = null;                        // current turn bucket
     let pending = [];                      // pre-battle buffer
-    function push(e) { (cur ? cur.entries : pending).push(e); }
+    let lastPushed = null;                 // the entry pushed most recently
+    function push(e) { (cur ? cur.entries : pending).push(e); lastPushed = e; }
+
+    /* Showdown names two stats differently from the boost tokens, and the
+       token parser hands the key to calc.Stats.displayStat, which throws on
+       'evasion' -- one Double Team aborted the whole import. */
+    const STAT_KEY = { accuracy:'acc', evasion:'eva' };
+    const statKey = k => STAT_KEY[k] || k;
+
+    /* The team set behind a slot, so a revealed item can be recorded on it. */
+    function teamSetOf(player, slot) {
+      const pool = player === 'p1' ? SLOTS_SELF : SLOTS_OPP;
+      const i = pool.indexOf(slot);
+      return i >= 0 ? out.teams[player][i] : null;
+    }
 
     let lastMove = null;                   // for attaching damage to its move
     let inBattle = false;                  // true once the first |turn| lands
@@ -302,7 +316,7 @@ const ReplayImport = (function () {
           if (!slot) break;
           const n = parseInt(f[4], 10) || 0;
           push({ type:'boost', actor: slot,
-                 boosts: { [f[3]]: cmd === '-boost' ? n : -n }, replay:true });
+                 boosts: { [statKey(f[3])]: cmd === '-boost' ? n : -n }, replay:true });
           break;
         }
 
@@ -310,7 +324,18 @@ const ReplayImport = (function () {
           const ident = parseIdent(f[2]);
           const slot = ident ? posMon[ident.player + ident.pos] : null;
           if (slot) push({ type:'setboost', actor: slot,
-                           boosts:{ [f[3]]: parseInt(f[4], 10) || 0 }, replay:true });
+                           boosts:{ [statKey(f[3])]: parseInt(f[4], 10) || 0 }, replay:true });
+          break;
+        }
+
+        /* |-copyboost|<copier>|<copied from>  (Costar, Psych Up). The parser
+           does not track stages, so the token names the source and the
+           stages are copied when the token is applied. */
+        case '-copyboost': {
+          const a = parseIdent(f[2]), b = parseIdent(f[3]);
+          const to = a ? posMon[a.player + a.pos] : null;
+          const from = b ? posMon[b.player + b.pos] : null;
+          if (to && from) push({ type:'copyboost', actor: to, from, replay:true });
           break;
         }
 
@@ -370,12 +395,32 @@ const ReplayImport = (function () {
           break;
         }
 
+        /* Mega Evolution arrives as TWO lines, and the forme is only in one:
+             |detailschange|p2b: Tatsugiri|Tatsugiri-Droopy-Mega, L50, F
+             |-mega|p2b: Tatsugiri|Tatsugiri|Tatsugirinite
+           (older logs have them the other way round). Both used to become
+           a bare "Mega" token, so the app had to re-derive the forme from a
+           held item a replay usually never shows -- and every mega in an
+           imported replay kept calculating as its base forme. Now the pair
+           becomes one Mega entry carrying the forme, and the stone is
+           recorded on the team set. A detailschange with no -mega beside it
+           (Mimikyu-Busted) stays a cosmetic forme change, as before. */
         case '-mega':
         case '-primal':
         case '-burst': {
           const ident = parseIdent(f[2]);
           const slot = ident ? posMon[ident.player + ident.pos] : null;
-          if (slot) push({ type:'mechanic', actor: slot, mech:'Mega', replay:true });
+          if (!slot) break;
+          if (cmd === '-mega' && f[4]) {
+            const set = teamSetOf(ident.player, slot);
+            if (set && !set.item) set.item = f[4];
+          }
+          const prev = lastPushed;
+          if (prev && prev.type === 'mechanic' && prev.actor === slot && prev.mech === 'Forme') {
+            prev.mech = 'Mega';                         // detailschange came first
+            break;
+          }
+          push({ type:'mechanic', actor: slot, mech:'Mega', replay:true });
           break;
         }
         case '-terastallize': {
@@ -394,9 +439,15 @@ const ReplayImport = (function () {
         case '-formechange': {
           const ident = parseIdent(f[2]);
           const slot = ident ? posMon[ident.player + ident.pos] : null;
-          if (slot) push({ type:'mechanic', actor: slot,
-                           mech: cmd === 'detailschange' ? 'Mega' : 'Forme',
-                           forme: speciesFromDetails(f[3]), replay:true });
+          if (!slot) break;
+          const forme = speciesFromDetails(f[3]);
+          const prev = lastPushed;
+          if (cmd === 'detailschange' && prev && prev.type === 'mechanic' &&
+              prev.actor === slot && prev.mech === 'Mega' && !prev.forme) {
+            prev.forme = forme;                         // -mega came first
+            break;
+          }
+          push({ type:'mechanic', actor: slot, mech:'Forme', forme, replay:true });
           break;
         }
 

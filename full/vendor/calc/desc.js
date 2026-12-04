@@ -807,7 +807,10 @@ function buildDescription(description, attacker, defender) {
         output += 'switching boosted ';
     }
     if (description.isCharge) {
-        output += 'Charge boosted ';
+        output += 'Charged ';
+    }
+    if (description.isFireBoost) {
+        output += 'Flash Fire boosted ';
     }
     output += description.moveName + ' ';
     if (description.moveBP && description.moveType) {

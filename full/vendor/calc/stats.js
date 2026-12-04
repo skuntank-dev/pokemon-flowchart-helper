@@ -90,9 +90,6 @@ exports.Stats = new ((function () {
     class_1.prototype.EVToStatEXP = function (ev) {
         return (ev - 1) * (ev - 1) + 1;
     };
-    class_1.prototype.StatEXPToEv = function (statexp) {
-        return Math.floor((Math.sqrt(statexp - 1) + 1) / 4) * 4;
-    };
     class_1.prototype.DVsToIVs = function (dvs) {
         var ivs = {};
         var dv;

@@ -30,6 +30,7 @@ const AutoRules = (function () {
     intrepidsword:{ atk:1 }, dauntlessshield:{ def:1 },
     embodyaspectteal:{ spe:1 }, embodyaspectwellspring:{ spd:1 },
     embodyaspecthearthflame:{ atk:1 }, embodyaspectcornerstone:{ def:1 },
+    specialorder:{ spa:1 },   // Mega Tatsugiri, Regulation M-D
   };
   const FOE_BOOST_ABILITY = { intimidate:{ atk:-1 }, supersweetsyrup:{ eva:-1 } };
 
@@ -67,6 +68,44 @@ const AutoRules = (function () {
      an evasion drop the way Defiant does. */
   const INTIMIDATE_REACT  = { rattled:{ spe:1 } };
   const PARADOX_ABILITY = { protosynthesis:'Sun', quarkdrive:'Electric' };
+
+  /* Regulation M-D: Tatsugiri's Commander. With a Dondozo ally on the field it
+     climbs into its mouth and the Dondozo takes +2 in every stat. It fires
+     from either side of the pair -- Tatsugiri arriving next to a Dondozo, or a
+     Dondozo arriving next to a Tatsugiri -- so the Tatsugiri remembers which
+     slot it is commanding; that guard is what stops two leads arriving on the
+     same turn from boosting twice. Order Up then reads the same link. */
+  const COMMANDER_BOOST = { atk:2, def:2, spa:2, spd:2, spe:2 };
+  const ORDER_UP_BOOST = { curly:{ atk:1 }, droopy:{ def:1 }, stretchy:{ spe:1 } };
+  const SLOW_START_TURNS = 5;
+
+  /* Abilities that answer being HIT, once per hit (Beat Up hits once per
+     healthy party member, so Justified can take several stages from it).
+     `types` limits the trigger to moves of those types; `cat` to physical. */
+  const ON_HIT_ABILITY = {
+    justified:       { types:['Dark'],                 boosts:{ atk:1 } },
+    rattled:         { types:['Dark','Bug','Ghost'],   boosts:{ spe:1 } },
+    watercompaction: { types:['Water'],                boosts:{ def:2 } },
+    thermalexchange: { types:['Fire'],                 boosts:{ atk:1 } },
+    steamengine:     { types:['Fire','Water'],         boosts:{ spe:6 } },
+    stamina:         {                                 boosts:{ def:1 } },
+    weakarmor:       { cat:'Physical',                 boosts:{ def:-1, spe:2 } },
+  };
+  /* Abilities that absorb a move type outright: no damage, one boost. */
+  const ABSORB_ABILITY = {
+    stormdrain:    { type:'Water',    boosts:{ spa:1 } },
+    lightningrod:  { type:'Electric', boosts:{ spa:1 } },
+    motordrive:    { type:'Electric', boosts:{ spe:1 } },
+    sapsipper:     { type:'Grass',    boosts:{ atk:1 } },
+    wellbakedbody: { type:'Fire',     boosts:{ def:2 } },
+  };
+  /* Held orbs that inflict their status at the end of the holder's turn. */
+  const STATUS_ORB = {
+    flameorb: { status:'brn', immuneTypes:['Fire'],
+                immuneAbilities:['waterveil','waterbubble','thermalexchange','comatose','purifyingsalt'] },
+    toxicorb: { status:'tox', immuneTypes:['Poison','Steel'],
+                immuneAbilities:['immunity','pastelveil','comatose','purifyingsalt'] },
+  };
 
   /* Held rocks extend what a Pokemon sets. FIELD_MOVES already honoured this
      (fm.rock / fm.clay below); the entry abilities did not, so Drought + Heat
@@ -199,7 +238,58 @@ const AutoRules = (function () {
     const m = snap.active[slot] || {};
     return m.ability || (state.pokemon[slot] && state.pokemon[slot].ability) || '';
   }
+  function speciesOf(slot, snap) {
+    const m = snap.active[slot] || {};
+    return m.species || (state.pokemon[slot] && state.pokemon[slot].name) || '';
+  }
+  function aliveOnField(snap, slot) {
+    if (!slot || !snap.field) return false;
+    const onField = [].concat(snap.field.self || [], snap.field.opp || []).includes(slot);
+    return onField && !!snap.active[slot] && String(snap.active[slot].hp).indexOf('0%') !== 0;
+  }
+  function liveAllies(slot, snap) {
+    const side = sideOf(slot);
+    return ((side === 'self' ? snap.field.self : snap.field.opp) || [])
+      .filter(s => s !== slot && aliveOnField(snap, s));
+  }
+  function isDondozo(slot, snap) { return /^dondozo/.test(toID(speciesOf(slot, snap))); }
+  function commanderTarget(tatsu, snap) {
+    const t = snap.active[tatsu];
+    return t && t.commanding && aliveOnField(snap, t.commanding) ? t.commanding : null;
+  }
+  function typesOf(slot, snap) {
+    const m = snap.active[slot] || {}, p = state.pokemon[slot] || {};
+    if (m.terast && p.tera && p.tera !== 'Stellar') return [p.tera];
+    return ((Dex.species(speciesOf(slot, snap)) || {}).types || []).slice();
+  }
+  function effectiveness(moveType, slot, snap) {
+    const t = Dex.gen.types.get(toID(moveType));
+    if (!t) return 1;
+    return typesOf(slot, snap).reduce((e, ty) => e * (t.effectiveness[ty] == null ? 1 : t.effectiveness[ty]), 1);
+  }
+  /* How many times a damaging move connects: Beat Up once per healthy party
+     member, a fixed multi-hit move its fixed count, everything else once
+     (a 2-5 hit move is logged as one -- the count is not knowable here). */
+  function hitCount(actor, moveName, snap) {
+    if (toID(moveName) === 'beatup') return Calc.beatUpHitters(actor, snap).length || 1;
+    const mh = (Dex.psMove(moveName) || {}).multihit;
+    return typeof mh === 'number' ? mh : 1;
+  }
+
+  function tryCommander(tatsu, dozo, snap, notes) {
+    if (toID(abilityOf(tatsu, snap)) !== 'commander' || !isDondozo(dozo, snap)) return;
+    if (commanderTarget(tatsu, snap)) return;            // already inside one
+    ms(snap, tatsu).commanding = dozo;
+    notes && notes.push(tatsu + ' went into ' + dozo + "'s mouth (Commander)");
+    boost(snap, dozo, COMMANDER_BOOST, notes);
+  }
+
   function boost(snap, slot, deltas, notes) {
+    /* A turn imported from a replay already carries every stat change the
+       game made as its own boost tokens (Apply.REPLAY_MARKER), so the
+       automation writes none of its own there -- otherwise Intimidate,
+       Commander, Special Order and the rest landed twice. */
+    if (snap.fromReplay) return 0;
     const m = ms(snap, slot);
     const done = [];
     for (const k in deltas) {
@@ -223,6 +313,15 @@ const AutoRules = (function () {
   function applyFoeDrop(snap, source, foe, deltas, isIntimidate, notes) {
     const fab = toID(abilityOf(foe, snap));
     const held = toID(itemOf(foe, snap));
+
+    /* Adrenaline Orb: Intimidate aimed at the holder raises its Speed even
+       when an ability blocks the drop -- but not once Attack is already at -6
+       (Showdown's onAfterBoost). */
+    if (isIntimidate && held === 'adrenalineorb' && (ms(snap, foe).boosts.atk || 0) > -6) {
+      ms(snap, foe).itemUsed = true;
+      notes && notes.push(foe + "'s Adrenaline Orb activated");
+      boost(snap, foe, { spe:1 }, notes);
+    }
 
     if (isIntimidate && (state.gen === 0 || state.gen >= 8) && INTIMIDATE_IGNORE.has(fab)) {
       notes && notes.push(foe + ' ignored Intimidate (' + prettyAbility(fab) + ')');
@@ -275,6 +374,14 @@ const AutoRules = (function () {
   /* ---- switch-in -------------------------------------------------------- */
   function onSwitchIn(slot, snap, notes) {
     if (!enabled()) return;
+
+    /* Slow Start ends the moment its holder leaves the field. Every switch
+       comes through here, after the outgoing slot has been replaced. */
+    removeEffect(snap, f => toID(f.name) === 'slowstart' && f.slot && !aliveOnField(snap, f.slot));
+
+    // A Dondozo arriving next to a Tatsugiri that is not yet commanding.
+    if (isDondozo(slot, snap)) liveAllies(slot, snap).forEach(a => tryCommander(a, slot, snap, notes));
+
     const ab = toID(abilityOf(slot, snap));
     if (!ab) return;
     const side = sideOf(slot);
@@ -303,10 +410,36 @@ const AutoRules = (function () {
       foes.forEach(f => applyFoeDrop(snap, slot, f, deltas, ab === 'intimidate', notes));
     }
 
+    /* Download compares the foes' combined Def and SpD. Attack only when Def
+       is strictly lower; a tie raises Special Attack (Showdown's rule, and the
+       calculator's checkDownload: spd <= def -> SpA). This read def <= spd,
+       which gave Attack on a tie. */
     if (ab === 'download' && foes.length) {
       let def = 0, spd = 0;
       foes.forEach(f => { const m = Calc.buildPokemon(f, snap); if (m) { def += m.stats.def; spd += m.stats.spd; } });
-      boost(snap, slot, def <= spd ? { atk:1 } : { spa:1 }, notes);
+      boost(snap, slot, def < spd ? { atk:1 } : { spa:1 }, notes);
+    }
+
+    if (ab === 'commander') liveAllies(slot, snap).forEach(a => tryCommander(slot, a, snap, notes));
+
+    /* Costar (Flamigo, Regulation M-D) copies its ally's stat stages. */
+    if (ab === 'costar') {
+      const ally = liveAllies(slot, snap)[0];
+      const src = ally && snap.active[ally] && snap.active[ally].boosts;
+      if (src && Object.keys(src).some(k => src[k])) {
+        ms(snap, slot).boosts = Object.assign({}, src);
+        notes && notes.push(slot + ' copied ' + ally + "'s stat changes (Costar)");
+      }
+    }
+
+    /* Slow Start (Regigigas, Regulation M-D): Attack and Speed halved for five
+       turns. Kept as a per-side field effect tagged with the slot, so it shows
+       as a countdown chip and expires through normal turn inheritance;
+       Calc.buildPokemon turns it into the calculator's abilityOn. */
+    if (ab === 'slowstart') {
+      removeEffect(snap, f => toID(f.name) === 'slowstart' && f.slot === slot);
+      addEffect(snap, 'Slow Start', SLOW_START_TURNS, side, { slot });
+      notes && notes.push(slot + "'s Slow Start (Atk and Spe halved for " + SLOW_START_TURNS + ' turns)');
     }
 
     if (PARADOX_ABILITY[ab]) {
@@ -341,6 +474,25 @@ const AutoRules = (function () {
     const foeSide = otherSide(side);
 
     if (PROTECT_MOVES.has(id)) { ms(snap, actor).protected = true; return; }
+    /* Endure does not block anything: hits land, but none of them can take
+       the user below 1 HP this turn. The flag is read where a damage roll
+       becomes HP (survivalAfterHit in index.html) and cleared next turn. */
+    if (id === 'endure') {
+      ms(snap, actor).enduring = true;
+      notes && notes.push(actor + ' braced itself (Endure)');
+      return;
+    }
+
+    /* Order Up: a commanded Dondozo gets +1 in the stat its Tatsugiri's forme
+       names. Sheer Force would cancel it, but Dondozo cannot have it. */
+    if (id === 'orderup') {
+      const tatsu = liveAllies(actor, snap).find(a => commanderTarget(a, snap) === actor);
+      if (tatsu) {
+        const forme = /droopy/.test(toID(speciesOf(tatsu, snap))) ? 'droopy'
+                    : /stretchy/.test(toID(speciesOf(tatsu, snap))) ? 'stretchy' : 'curly';
+        boost(snap, actor, ORDER_UP_BOOST[forme], notes);
+      }
+    }
 
     const fm = FIELD_MOVES[id];
     if (fm) {
@@ -403,7 +555,63 @@ const AutoRules = (function () {
         if (set) notes && notes.push(t + "'s Seed Sower set Grassy Terrain" +
           (rock ? rockNoteFor(TERRAIN_ROCK) : ''));
       });
+      onHit(actor, moveName, targets, snap, notes);
     }
+  }
+
+  /* Everything that answers being hit by a damaging move: Justified and
+     friends (per hit), the type absorbers, and Weakness Policy. A Protected
+     or fainted target answers nothing; a type immunity blocks the hit. */
+  function onHit(actor, moveName, targets, snap, notes) {
+    const dm = Dex.move(moveName) || {};
+    const ps = Dex.psMove(moveName) || {};
+    const moveType = dm.type || ps.type;
+    const cat = dm.category || ps.category;
+    if (!moveType) return;
+    const hits = hitCount(actor, moveName, snap);
+    (targets || []).forEach(t => {
+      const tm = snap.active[t];
+      if (!tm || tm.protected || String(tm.hp).indexOf('0%') === 0) return;
+      const ab = toID(abilityOf(t, snap));
+      const absorb = ABSORB_ABILITY[ab];
+      if (absorb && absorb.type === moveType && t !== actor) {
+        notes && notes.push(t + ' absorbed ' + moveName + ' (' + prettyAbility(ab) + ')');
+        boost(snap, t, absorb.boosts, notes);
+        return;
+      }
+      const eff = effectiveness(moveType, t, snap);
+      if (!eff) return;                                   // immune: no hit
+      const rule = ON_HIT_ABILITY[ab];
+      if (rule && (!rule.types || rule.types.includes(moveType)) && (!rule.cat || rule.cat === cat)) {
+        const total = {};
+        for (const k in rule.boosts) total[k] = rule.boosts[k] * hits;
+        notes && notes.push(t + "'s " + prettyAbility(ab) + (hits > 1 ? ' (' + hits + ' hits)' : ''));
+        boost(snap, t, total, notes);
+      }
+      if (eff > 1 && toID(itemOf(t, snap)) === 'weaknesspolicy') {
+        ms(snap, t).itemUsed = true;
+        notes && notes.push(t + "'s Weakness Policy activated");
+        boost(snap, t, { atk:2, spa:2 }, notes);
+      }
+    });
+  }
+
+  /* Start of a turn = end of the previous one: Flame Orb / Toxic Orb inflict
+     their status on a holder that finished the last turn on the field. */
+  function onTurnStart(snap, notes) {
+    if (!enabled() || snap.fromReplay) return;      // a replay logs its own -status
+    [].concat(snap.field.self || [], snap.field.opp || []).forEach(s => {
+      const m = snap.active[s];
+      if (!m || m.status || String(m.hp).indexOf('0%') === 0) return;
+      const orb = STATUS_ORB[toID(itemOf(s, snap))];
+      if (!orb) return;
+      if (typesOf(s, snap).some(ty => orb.immuneTypes.includes(ty))) return;
+      if (orb.immuneAbilities.includes(toID(abilityOf(s, snap)))) return;
+      m.status = orb.status;
+      const it = Dex.item(itemOf(s, snap));
+      notes && notes.push(s + ' was ' + (orb.status === 'brn' ? 'burned' : 'badly poisoned') +
+        ' by its ' + ((it && it.name) || itemOf(s, snap)));
+    });
   }
 
   /* The two Move classes differ (NOTES.md §8): the dex one carries `category`,
@@ -450,11 +658,12 @@ const AutoRules = (function () {
   function clearTransient(snap) {
     Object.keys(snap.active || {}).forEach(s => {
       delete snap.active[s].protected;
+      delete snap.active[s].enduring;
     });
     removeEffect(snap, f => /^(helpinghand|wideguard|quickguard|craftyshield|matblock)$/.test(toID(f.name)));
   }
 
-  return { enabled, onSwitchIn, onMoveUsed, checkItems, checkResistBerry, hasEffect, findEffect,
+  return { enabled, onSwitchIn, onMoveUsed, onTurnStart, effectiveness, hitCount, checkItems, checkResistBerry, hasEffect, findEffect,
            clearTransient, addEffect, removeEffect, setExclusive, boost,
            FIELD_MOVES, PROTECT_MOVES, RESIST_BERRY };
 })();

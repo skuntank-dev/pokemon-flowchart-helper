@@ -19,17 +19,13 @@ function calculateSMSSSV(gen, attacker, defender, move, field) {
     (0, util_2.checkRawStatChanges)(defender, field.defenderSide.isPowerTrick, field.isWonderRoom);
     (0, util_2.checkSeedBoost)(attacker, field);
     (0, util_2.checkSeedBoost)(defender, field);
-    (0, util_2.checkDauntlessShield)(attacker, gen);
-    (0, util_2.checkDauntlessShield)(defender, gen);
-    (0, util_2.checkEmbody)(attacker, gen);
-    (0, util_2.checkEmbody)(defender, gen);
+    (0, util_2.checkEntryBoostAbilities)(attacker, gen);
+    (0, util_2.checkEntryBoostAbilities)(defender, gen);
     (0, util_2.computeFinalStats)(gen, attacker, defender, field, 'def', 'spd', 'spe');
     (0, util_2.checkIntimidate)(gen, attacker, defender);
     (0, util_2.checkIntimidate)(gen, defender, attacker);
     (0, util_2.checkDownload)(attacker, defender, field.isWonderRoom);
     (0, util_2.checkDownload)(defender, attacker, field.isWonderRoom);
-    (0, util_2.checkIntrepidSword)(attacker, gen);
-    (0, util_2.checkIntrepidSword)(defender, gen);
     (0, util_2.checkWindRider)(attacker, field.attackerSide);
     (0, util_2.checkWindRider)(defender, field.defenderSide);
     if (move.named('Meteor Beam', 'Electro Shot')) {
@@ -74,8 +70,10 @@ function calculateSMSSSV(gen, attacker, defender, move, field) {
         move.category = 'Physical';
         move.flags.contact = 1;
     }
-    var breaksProtect = move.breaksProtect || move.isZ || attacker.isDynamaxed ||
-        (attacker.hasAbility('Unseen Fist', 'Piercing Drill') && move.flags.contact);
+    var breaksProtect = !defender.isDynamaxed &&
+        (move.breaksProtect || move.isZ || attacker.isDynamaxed ||
+            (attacker.hasAbility('Unseen Fist', 'Piercing Drill') && move.flags.contact)) ||
+        move.name === 'G-Max One Blow' || move.name === 'G-Max Rapid Flow';
     if (field.defenderSide.isProtected && !breaksProtect) {
         desc.isProtected = true;
         return result;
@@ -442,12 +440,14 @@ function calculateSMSSSV(gen, attacker, defender, move, field) {
     desc.isBurned = applyBurn;
     var finalMods = calculateFinalModsSMSSSV(gen, attacker, defender, move, field, desc, isCritical, typeEffectiveness);
     var protect = false;
-    if (field.defenderSide.isProtected &&
-        (attacker.isDynamaxed ||
-            attacker.hasAbility('Unseen Fist', 'Piercing Drill') ||
-            (move.isZ && attacker.item && attacker.item.includes(' Z')))) {
-        protect = true;
-        desc.isProtected = true;
+    if (field.defenderSide.isProtected) {
+        if (attacker.isDynamaxed &&
+            !(move.name === 'G-Max One Blow' || move.name === 'G-Max Rapid Flow') ||
+            !attacker.isDynamaxed && (attacker.hasAbility('Unseen Fist', 'Piercing Drill') ||
+                (move.isZ && attacker.item && attacker.item.includes(' Z')))) {
+            protect = true;
+            desc.isProtected = true;
+        }
     }
     var finalMod = (0, util_2.chainMods)(finalMods, 41, 131072);
     var isSpread = field.gameType !== 'Singles' &&
@@ -753,7 +753,7 @@ function calculateBPModsSMSSSV(gen, attacker, defender, move, field, desc, baseP
         (defender.named('Venomicon-Epilogue') && defenderItem === 'Vile Vial');
     if (!resistedKnockOffDamage && defenderItem) {
         var item = gen.items.get((0, util_1.toID)(defenderItem));
-        resistedKnockOffDamage = !!(item.megaStone &&
+        resistedKnockOffDamage = !!((item === null || item === void 0 ? void 0 : item.megaStone) &&
             (item.megaStone[defender.name] || Object.values(item.megaStone).includes(defender.name)));
     }
     if (!resistedKnockOffDamage && hit > 1 && !defender.hasAbility('Sticky Hold')) {
@@ -1201,7 +1201,7 @@ function calculateDfModsSMSSSV(gen, attacker, defender, move, field, desc, isCri
         }
     }
     if ((defender.hasItem('Eviolite') &&
-        (defender.name === 'Dipplin' || ((_a = gen.species.get((0, util_1.toID)(defender.name))) === null || _a === void 0 ? void 0 : _a.nfe))) ||
+        ((_a = gen.species.get((0, util_1.toID)(defender.name))) === null || _a === void 0 ? void 0 : _a.nfe)) ||
         (!hitsPhysical && defender.hasItem('Assault Vest'))) {
         dfMods.push(6144);
         desc.defenderItem = defender.item;

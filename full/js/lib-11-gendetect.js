@@ -11,9 +11,9 @@
 
 const GenDetect = (function () {
 
-  /* Champions ids seen in the wild: gen9championsvgc2026regmc,
-     gen9championsbssregmc, gen9championsvgc2026regmcbo3, and the reg-mb
-     ones before them. The match is on "champions" rather than on the
+  /* Champions ids seen in the wild: gen9championsvgc2026regmd,
+     gen9championsbssregmd, gen9championsvgc2026regmdbo3, and the reg-mc /
+     reg-mb ones before them. The match is on "champions" rather than on the
      regulation, so a new regulation needs no change here. */
   function fromFormatId(formatId) {
     if (!formatId) return null;
@@ -49,6 +49,12 @@ const GenDetect = (function () {
     if (allFit && anyNonzero) {
       return { gen: 0, why: 'every spread fits the Champions scale (max 32/stat, 66 total)', weak: true };
     }
+    /* The reverse signal matters now that Champions is the default: a team
+       with 252-style EVs is a classic-generation team, and calculating it
+       as Champions would read 252 as 252 stat points. */
+    if (!allFit) {
+      return { gen: 9, why: 'the spreads are classic EVs (over 32 in a stat or 66 in total)', weak: true };
+    }
     return null;
   }
 
@@ -57,7 +63,7 @@ const GenDetect = (function () {
     return fromFormatId(formatId)
         || fromNotes(notes)
         || (sets ? fromSpreads(sets) : null)
-        || { gen: 9, why: 'defaulted (no format information found)', weak: true };
+        || { gen: 0, why: 'defaulted to Champions (no format information found)', weak: true };
   }
 
   function label(n) { return n === 0 ? 'Champions' : 'Gen ' + n; }

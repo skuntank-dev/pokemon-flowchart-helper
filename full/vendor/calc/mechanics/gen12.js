@@ -104,10 +104,6 @@ function calculateRBYGSC(gen, attacker, defender, move, field) {
     if (move.hits > 1) {
         desc.hits = move.hits;
     }
-    if (move.name === 'Triple Kick') {
-        move.bp = move.hits === 2 ? 15 : move.hits === 3 ? 20 : 10;
-        desc.moveBP = move.bp;
-    }
     if (move.named('Flail', 'Reversal')) {
         move.isCrit = false;
         var p = Math.floor((48 * attacker.curHP()) / attacker.maxHP());
@@ -242,24 +238,35 @@ function calculateRBYGSC(gen, attacker, defender, move, field) {
     result.damage = damage;
     if (move.hits > 1) {
         var damageMatrix = [damage];
-        for (var times = 1; times < move.hits; times++) {
-            var damage_2 = [];
-            for (var damageMultiplier = 217; damageMultiplier <= 255; damageMultiplier++) {
-                var newFinalDamage = 0;
-                if (gen.num === 2) {
-                    newFinalDamage = Math.max(1, Math.floor((baseDamage * damageMultiplier) / 255));
-                }
-                else {
-                    if (baseDamage === 1) {
-                        newFinalDamage = 1;
+        if (move.named('Triple Kick')) {
+            desc.moveBP = move.hits === 2 ? 30 : move.hits === 3 ? 60 : 10;
+            for (var hit = 1; hit < move.hits; hit++) {
+                var tripleKickMulti = move.clone();
+                tripleKickMulti.hits = 1;
+                tripleKickMulti.bp = (hit + 1) * 10;
+                damageMatrix[hit] = calculateRBYGSC(gen, attacker, defender, tripleKickMulti, field).damage;
+            }
+        }
+        else {
+            for (var times = 1; times < move.hits; times++) {
+                var damage_2 = [];
+                for (var damageMultiplier = 217; damageMultiplier <= 255; damageMultiplier++) {
+                    var newFinalDamage = 0;
+                    if (gen.num === 2) {
+                        newFinalDamage = Math.max(1, Math.floor((baseDamage * damageMultiplier) / 255));
                     }
                     else {
-                        newFinalDamage = Math.floor((baseDamage * damageMultiplier) / 255);
+                        if (baseDamage === 1) {
+                            newFinalDamage = 1;
+                        }
+                        else {
+                            newFinalDamage = Math.floor((baseDamage * damageMultiplier) / 255);
+                        }
                     }
+                    damage_2[damageMultiplier - 217] = newFinalDamage;
                 }
-                damage_2[damageMultiplier - 217] = newFinalDamage;
+                damageMatrix[times] = damage_2;
             }
-            damageMatrix[times] = damage_2;
         }
         result.damage = damageMatrix;
     }

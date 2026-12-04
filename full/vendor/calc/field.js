@@ -95,6 +95,7 @@ var Side = (function () {
         this.isSaltCured = !!side.isSaltCured;
         this.isForesight = !!side.isForesight;
         this.isCharge = !!side.isCharge;
+        this.isFireBoost = !!side.isFireBoost;
         this.isTailwind = !!side.isTailwind;
         this.isHelpingHand = !!side.isHelpingHand;
         this.isFlowerGift = !!side.isFlowerGift;
